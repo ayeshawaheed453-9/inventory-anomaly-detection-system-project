@@ -1,2 +1,39 @@
-# Created by pytest automatically.
-*
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Runtime data and generated artifacts
+uploads/*
+!uploads/README.md
+outputs/*
+!outputs/README.md
+models/*
+!models/README.md
+data/*
+!data/README.md
+!data/.gitkeep
+
+# Notebook checkpoints
+.ipynb_checkpoints/
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

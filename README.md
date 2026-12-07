@@ -1,84 +1,56 @@
 # Inventory Anomaly Detection System
 
-A machine-learning application for identifying unusual inventory behaviour, highlighting operational risk, and supporting better stock decisions.
+A Flask and machine-learning application for analysing inventory CSV files, identifying unusual records, and presenting results in a dashboard.
 
 ## Project structure
 
 ```text
 .
-├── app.py                         # Flask application entry point
-├── requirements.txt               # Python dependencies
-├── src/                           # Application and ML source modules
-│   ├── anomaly_detection.py
-│   ├── evaluation.py
-│   ├── feature_engineering.py
-│   ├── preprocessing.py
-│   ├── train_model.py
-│   └── generate_data.py
-├── data/                          # Input datasets
-├── models/                        # Trained model artifacts
-├── notebooks/                     # Exploratory analysis notebooks
-├── visualizations/                # Saved charts and figures
-├── reports/                       # Evaluation outputs and reports
-├── tests/                         # Automated tests
-└── docs/                          # Project documentation
+├── app.py
+├── src/                 # Feature engineering, anomaly detection, training
+├── templates/           # Flask/Jinja HTML pages
+├── static/
+│   ├── css/             # Stylesheets
+│   └── js/              # Browser scripts
+├── data/                # Source datasets (do not commit private data)
+├── models/              # Trained model artifacts
+├── uploads/             # Local uploads (ignored by Git)
+├── outputs/             # Local generated results (ignored by Git)
+├── notebooks/           # Exploratory notebooks
+├── visualizations/      # Charts and figures
+├── reports/             # Evaluation reports
+├── docs/                # Project documentation
+├── config/              # Non-secret configuration
+└── tests/               # Automated tests
 ```
 
 ## Run locally
 
 1. Create and activate a Python virtual environment.
-2. Install dependencies:
+2. Install dependencies: `pip install -r requirements.txt`.
+3. Generate the trained inventory model: `python src/train_model.py`.
+4. Start the Flask server: `python app.py`.
+5. Open the local URL printed by Flask.
 
-   ```bash
-   pip install -r requirements.txt
-   ```
+Run all commands from the repository root. The Flask entry point remains at the root so the existing `gunicorn app:app` deployment command continues to work.
 
-3. Train the anomaly-detection models from the repository root:
+## Main pages
 
-   ```bash
-   python src/train_model.py
-   ```
+- `/` — overview
+- `/upload` — upload and analyze a CSV
+- `/dashboard` — charts based on the latest analyzed dataset
+- `/anomalies` — flagged records
+- `/results` — complete analysis results
+- `/details/<row_id>` — record details
+- `/download` — download the latest result CSV
 
-4. Start the Flask application:
+## Dataset behaviour
 
-   ```bash
-   python app.py
-   ```
+Inventory-format CSV files are evaluated with the saved model. Other CSV files can use the generic numeric analysis path when they contain at least two rows and at least one varying numeric column. Generic scores are relative to the uploaded file.
 
-5. Open the local address printed by Flask in your browser.
+## Deployment notes
 
-## Data
-
-The primary training dataset is `data/retail_store_inventory.csv`. Additional CSV files in `data/` are retained as supplementary datasets. Check the source and license notes in the project documentation before redistributing any dataset.
-
-## Main capabilities
-
-- Inventory feature engineering and data validation
-- Unsupervised anomaly scoring with Isolation Forest
-- PCA-based representation for analysis
-- Record-level explanations and suggested operational actions
-- Evaluation summaries and exploratory visualizations
-- A Flask interface for reviewing results and analysing uploaded inventory data
-
-## Notes
-
-- Run commands from the repository root so relative data and output paths resolve correctly.
-- Trained artifacts are stored in `models/`; generated results are stored in `outputs/`.
-- Do not commit credentials, private data, or local environment files.
-
-
-## Deploy on Render
-
-This repository includes a root-level `render.yaml` Blueprint for a Python **Web Service**. It installs the dependencies, trains the inventory model during the build, and starts Flask with Gunicorn.
-
-### Recommended deployment
-
-1. In Render, choose **New + → Blueprint** and connect this GitHub repository. Use the `main` branch and approve the service defined in `render.yaml`.
-2. Wait for the build to finish. The build command runs `python src/train_model.py`, which creates the required files in `models/`.
-3. Open the service's `onrender.com` URL. The home page is served at `/`; `/health` is the health-check endpoint.
-
-### If you already created a Render service
-
-Make sure it is a **Web Service**, not a Static Site. Set **Root Directory** to blank (repository root), **Build Command** to `pip install -r requirements.txt && python src/train_model.py`, and **Start Command** to `gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120`. Select the `main` branch and redeploy.
-
-The model and uploaded result files are stored on the service filesystem. On Render's free ephemeral filesystem, files created at runtime can be lost when the service restarts or is redeployed; upload and analyze a fresh CSV when needed.
+- Keep `app.py`, `requirements.txt`, `Procfile`, and `render.yaml` in the repository root.
+- The model artifacts must exist in `models/` for trained inventory inference.
+- Vercel functions have temporary local storage; files written to `/tmp` are not durable across instances. Use a persistent storage service if results must survive requests or deployments.
+- Never commit secrets, private datasets, local uploads, or generated runtime outputs.
